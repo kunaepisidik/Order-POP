@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pengacak Data & Kegiatan V2</title>
+
+  <!-- Memuat Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Memuat Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Konfigurasi Font Inter pada Tailwind -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Definisi Keyframes & Kelas Animasi Kustom -->
+  <style>
+    /* 1. Scroll Progress Bar & Shimmer */
+    @keyframes gradientShimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    #scrollProgressBar {
+      background: linear-gradient(90deg, #4f46e5, #8b5cf6, #ec4899, #10b981, #4f46e5);
+      background-size: 200% 100%;
+      animation: gradientShimmer 4s linear infinite;
+    }
+
+    .animate-title-shimmer {
+      background: linear-gradient(90deg, #0f172a 0%, #4f46e5 30%, #8b5cf6 50%, #10b981 70%, #0f172a 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: gradientShimmer 6s ease-in-out infinite;
+    }
+
+    /* 2. Latar Belakang Ambient: Grid Halus & Floating Morphing Blobs */
+    .bg-ambient-grid {
+      background-image: radial-gradient(rgba(99, 102, 241, 0.14) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+
+    @keyframes floatBlobOne {
+      0%, 100% {
+        transform: translate(0px, 0px) scale(1);
+        border-radius: 42% 58% 65% 35% / 45% 40% 60% 55%;
+      }
+      33% {
+        transform: translate(35px, -40px) scale(1.08);
+        border-radius: 58% 42% 45% 55% / 55% 60% 40% 45%;
+      }
+      66% {
+        transform: translate(-25px, 25px) scale(0.95);
+        border-radius: 38% 62% 52% 48% / 48% 38% 62% 52%;
+      }
+    }
+
+    @keyframes floatBlobTwo {
+      0%, 100% {
+        transform: translate(0px, 0px) scale(1);
+        border-radius: 55% 45% 38% 62% / 50% 60% 40% 50%;
+      }
+      50% {
+        transform: translate(-40px, -30px) scale(1.1);
+        border-radius: 40% 60% 60% 40% / 60% 40% 60% 40%;
+      }
+    }
+
+    .animate-blob-1 {
+      animation: floatBlobOne 15s ease-in-out infinite;
+    }
+
+    .animate-blob-2 {
+      animation: floatBlobTwo 18s ease-in-out infinite;
+    }
+
+    /* 3. Staggered Hero Entrance */
+    @keyframes fadeInUp {
+      0% {
+        opacity: 0;
+        transform: translateY(24px) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .hero-stagger {
+      opacity: 0;
+      animation: fadeInUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 4. Ikon Berputar & Melayang */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .animate-spin-slow {
+      animation: spinSlow 10s linear infinite;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-float-icon {
+      animation: gentleFloat 3s ease-in-out infinite;
+    }
+
+    @keyframes ringPulse {
+      0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.35); }
+      70% { box-shadow: 0 0 0 12px rgba(79, 70, 229, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+    }
+
+    .animate-icon-ring {
+      animation: ringPulse 2.4s infinite;
+    }
+
+    /* 5. Efek 3D Tilt Card & Glare Cahaya Pantul */
+    .tilt-card {
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    }
+
+    .tilt-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      background: radial-gradient(
+        circle at var(--glare-x, 50%) var(--glare-y, 50%),
+        rgba(255, 255, 255, 0.5) 0%,
+        rgba(99, 102, 241, 0.08) 40%,
+        transparent 75%
+      );
+      z-index: 10;
+    }
+
+    .tilt-card:hover .tilt-glare {
+      opacity: 1;
+    }
+
+    /* 6. Scroll-Reveal dengan IntersectionObserver */
+    .scroll-reveal {
+      opacity: 0;
+      transform: translateY(26px) scale(0.98);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .scroll-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* 7. Animasi Tombol: Hover Lift, Active Press, Shimmer Sweep & Ripple */
+    .btn-animated {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.2s ease,
+                  background-color 0.2s ease,
+                  opacity 0.2s ease;
+    }
+
+    .btn-animated:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .btn-animated:active:not(:disabled) {
+      transform: translateY(1px) scale(0.97);
+    }
+
+    .btn-animated::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(
+        120deg,
+        transparent,
+        rgba(255, 255, 255, 0.32),
+        transparent
+      );
+      transition: left 0.55s ease;
+      pointer-events: none;
+    }
+
+    .btn-animated:hover:not(:disabled)::after {
+      left: 130%;
+    }
+
+    @keyframes rippleWave {
+      0% {
+        transform: scale(0);
+        opacity: 0.55;
+      }
+      100% {
+        transform: scale(2.6);
+        opacity: 0;
+      }
+    }
+
+    .btn-ripple {
+      position: absolute;
+      border-radius: 9999px;
+      background-color: rgba(255, 255, 255, 0.5);
+      pointer-events: none;
+      animation: rippleWave 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 8. Animasi Shake (Input Kosong & Shuffle Box) */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+
+    .animate-shake {
+      animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes subtleBoxVibrate {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-2px, 1px) rotate(-0.4deg); }
+      50% { transform: translate(2px, -1px) rotate(0.4deg); }
+      75% { transform: translate(-1px, -1px) rotate(-0.2deg); }
+    }
+
+    .animate-shuffle-box {
+      animation: subtleBoxVibrate 0.14s linear infinite;
+    }
+
+    /* 9. Slot-Machine Shuffle Text & Winner Reveal */
+    @keyframes slotShuffle {
+      0% {
+        opacity: 0.45;
+        transform: translateY(-9px) scale(0.95);
+        filter: blur(1.5px);
+      }
+      50% {
+        opacity: 1;
+        transform: translateY(0) scale(1.04);
+        filter: blur(0px);
+      }
+      100% {
+        opacity: 0.45;
+        transform: translateY(9px) scale(0.95);
+        filter: blur(1.5px);
+      }
+    }
+
+    .animate-shuffling-text {
+      animation: slotShuffle 0.11s linear infinite;
+    }
+
+    @keyframes winnerReveal {
+      0% {
+        opacity: 0;
+        transform: scale(0.55) rotate(-3deg);
+      }
+      65% {
+        opacity: 1;
+        transform: scale(1.08) rotate(1deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
+    .animate-winner {
+      animation: winnerReveal 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 26px 6px rgba(99, 102, 241, 0.22);
+      }
+    }
+
+    .animate-winner-box {
+      animation: pulseGlow 2.4s infinite;
+    }
+
+    /* 10. Partikel Confetti */
+    @keyframes confettiBurst {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0deg) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.4);
+      }
+    }
+
+    .confetti-particle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 20;
+      animation: confettiBurst 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 11. Animasi Pop-in, Staggered List & Toast Progress */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.75); }
+      70% { transform: scale(1.08); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes slideInItem {
+      0% {
+        opacity: 0;
+        transform: translateX(-16px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .animate-list-item {
+      opacity: 0;
+      animation: slideInItem 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes expandSection {
+      0% {
+        opacity: 0;
+        transform: translateY(-14px) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-section-open {
+      animation: expandSection 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes toastProgress {
+      from { width: 100%; }
+      to { width: 0%; }
+    }
+
+    .animate-toast-progress {
+      animation: toastProgress 3.2s linear forwards;
+    }
+
+    #cloudSyncStatus { transition: color 180ms ease, opacity 180ms ease; }
+    #cloudSyncStatus[data-state="synced"] { color: #047857; }
+    #cloudSyncStatus[data-state="saving"] { color: #4f46e5; }
+    #cloudSyncStatus[data-state="offline"],
+    #cloudSyncStatus[data-state="error"] { color: #b45309; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-800 relative overflow-x-hidden">
+  <!-- 1. Top Scroll Progress Bar -->
+  <div class="fixed top-0 left-0 right-0 h-1.5 bg-slate-200/50 backdrop-blur-xs z-50 pointer-events-none">
+    <div id="scrollProgressBar" class="h-full w-0 rounded-r-full shadow-sm transition-[width] duration-100 ease-out"></div>
+  </div>
+
+  <!-- 2. Latar Belakang Ambient Bergerak: Grid, Floating Blobs & Canvas Partikel -->
+  <div aria-hidden="true" class="fixed inset-0 -z-10 overflow-hidden pointer-events-none bg-ambient-grid">
+    <canvas id="particleCanvas" class="absolute inset-0 w-full h-full"></canvas>
+    <div class="animate-blob-1 absolute -top-24 -left-24 w-96 h-96 bg-indigo-200/45 blur-3xl"></div>
+    <div class="animate-blob-2 absolute top-1/3 -right-24 w-96 h-96 bg-emerald-200/40 blur-3xl"></div>
+    <div class="animate-blob-1 absolute -bottom-24 left-1/3 w-80 h-80 bg-violet-200/40 blur-3xl"></div>
+  </div>
+
+  <!-- Toast / Notifikasi Melayang (Menggantikan alert bawaan browser) -->
+  <div
+    id="toastContainer"
+    aria-live="polite"
+    class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2.5 pointer-events-none"
+  ></div>
+
+  <!-- Kontainer Utama -->
+  <main class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <!-- 3. Header / Hero Aplikasi dengan Animasi Bertahap & Shimmer -->
+    <header class="text-center mb-8">
+      <div
+        style="animation-delay: 60ms;"
+        class="hero-stagger inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50/90 backdrop-blur-sm border border-indigo-200/80 text-indigo-700 text-xs font-semibold tracking-wide uppercase mb-3 shadow-sm hover:scale-105 hover:-translate-y-0.5 transition-all duration-300"
+      >
+        <svg class="w-4 h-4 animate-spin-slow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span>Aplikasi Pengacak Daftar</span>
+      </div>
+
+      <h1
+        style="animation-delay: 180ms;"
+        class="hero-stagger text-2xl sm:text-4xl font-extrabold tracking-tight animate-title-shimmer pb-1"
+      >
+        Pengacak Data & Kegiatan
+      </h1>
+
+      <p
+        style="animation-delay: 300ms;"
+        class="hero-stagger mt-2 text-sm sm:text-base text-slate-600 max-w-xl mx-auto"
+      >
+        Masukkan daftar data atau kegiatan dengan pemisah koma, lalu acak secara otomatis satu per satu tanpa pengulangan.
+      </p>
+
+      <!-- 4. Grid Penghitung Statistik Otomatis (3 Kartu dengan 3D Tilt) -->
+      <div
+        style="animation-delay: 420ms;"
+        class="hero-stagger grid grid-cols-3 gap-2.5 sm:gap-4 mt-6 max-w-xl mx-auto"
+      >
+        <div class="tilt-card relative overflow-hidden bg-white/90 backdrop-blur-sm rounded-2xl border border-slate-200/80 p-3 sm:p-4 shadow-sm hover:shadow-md">
+          <div class="tilt-glare"></div>
+          <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500">Total Input</p>
+          <p id="statTotalInput" class="mt-1 text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">0</p>
+        </div>
+
+        <div class="tilt-card relative overflow-hidden bg-white/90 backdrop-blur-sm rounded-2xl border border-indigo-200/80 p-3 sm:p-4 shadow-sm hover:shadow-md">
+          <div class="tilt-glare"></div>
+          <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-indigo-600">Sudah Diacak</p>
+          <p id="statRandomizedCount" class="mt-1 text-xl sm:text-2xl font-extrabold text-indigo-700 tabular-nums">0</p>
+        </div>
+
+        <div class="tilt-card relative overflow-hidden bg-white/90 backdrop-blur-sm rounded-2xl border border-emerald-200/80 p-3 sm:p-4 shadow-sm hover:shadow-md">
+          <div class="tilt-glare"></div>
+          <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-emerald-600">Sisa Data</p>
+          <p id="statRemainingCount" class="mt-1 text-xl sm:text-2xl font-extrabold text-emerald-700 tabular-nums">0</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Bagian 1: Form Input & Tambah Data -->
+    <section
+      id="inputSectionCard"
+      aria-labelledby="input-section-title"
+      class="tilt-card scroll-reveal relative overflow-hidden bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-lg transition-shadow duration-300 p-5 sm:p-6 mb-6"
+    >
+      <div class="tilt-glare"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <label
+          id="input-section-title"
+          for="dataInput"
+          class="block text-sm font-semibold text-slate-800"
+        >
+          Masukkan Data / Kegiatan
+        </label>
+        <span
+          id="activeCountBadge"
+          class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors duration-300"
+        >
+          Tersimpan: 0 Data
+        </span>
+        <span id="cloudSyncStatus" data-state="loading" role="status" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" aria-hidden="true"></span>
+          <span data-sync-label>Memuat data…</span>
+        </span>
+      </div>
+
+      <div id="inputWrapper" class="flex flex-col sm:flex-row gap-3">
+        <input
+          type="text"
+          id="dataInput"
+          placeholder="Contoh: Kegiatan 1, Kegiatan 2, Kegiatan 3"
+          autocomplete="off"
+          class="w-full flex-1 rounded-xl border border-slate-300 bg-slate-50/70 px-4 py-3 text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 transition-all duration-200"
+        />
+        <button
+          type="button"
+          id="btnTambah"
+          class="group btn-animated inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold text-sm sm:text-base px-5 py-3 min-h-[48px] shadow-sm shadow-emerald-600/20 hover:shadow-md hover:shadow-emerald-600/30 focus:outline-none focus:ring-4 focus:ring-emerald-500/25 cursor-pointer shrink-0"
+        >
+          <svg class="w-5 h-5 transition-transform duration-300 group-hover:rotate-90" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>Tambah Data</span>
+        </button>
+      </div>
+
+      <p class="mt-2.5 text-xs text-slate-500 flex items-center gap-1.5">
+        <svg class="w-4 h-4 text-slate-400 shrink-0 animate-pulse" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Pisahkan beberapa data menggunakan tanda koma (<strong>,</strong>). Tekan <strong>Enter</strong> atau klik <strong>Tambah Data</strong>.</span>
+      </p>
+    </section>
+
+    <!-- Bagian 2: Kotak Hasil Acakan Utama -->
+    <section
+      aria-labelledby="result-section-title"
+      class="tilt-card scroll-reveal bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-lg transition-shadow duration-300 p-6 sm:p-8 mb-6 text-center relative overflow-hidden"
+    >
+      <div class="tilt-glare"></div>
+      <span
+        id="result-section-title"
+        class="inline-block text-xs font-semibold uppercase tracking-wider text-indigo-600 bg-indigo-50 border border-indigo-100 px-3 py-1 rounded-full mb-4 transition-transform duration-300 hover:scale-105"
+      >
+        Hasil Acakan
+      </span>
+
+      <!-- Area Tampilan Hasil Dinamis -->
+      <div
+        id="randomResultBox"
+        class="relative min-h-[150px] sm:min-h-[170px] flex flex-col items-center justify-center rounded-xl bg-gradient-to-b from-slate-50 to-slate-100/70 border border-dashed border-slate-300 px-4 py-6 transition-all duration-300 overflow-hidden"
+      >
+        <div id="resultIcon" class="w-11 h-11 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mb-3 animate-float-icon animate-icon-ring transition-all duration-300">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 00-3.7-3.7 48.678 48.678 0 00-7.324 0 4.006 4.006 0 00-3.7 3.7c-.017.22-.032.441-.046.662M19.5 12l3-3m-3 3l-3-3m-12 3c0 1.232.046 2.453.138 3.662a4.006 4.006 0 003.7 3.7 48.656 48.656 0 007.324 0 4.006 4.006 0 003.7-3.7c.017-.22.032-.441.046-.662M4.5 12l3 3m-3-3l-3 3" />
+          </svg>
+        </div>
+        <p id="resultMainText" class="text-lg sm:text-xl font-bold text-slate-700 break-words max-w-full transition-all duration-200">
+          Belum ada data yang diacak
+        </p>
+        <p id="resultSubText" class="mt-1.5 text-xs sm:text-sm text-slate-500 max-w-md transition-all duration-200">
+          Tambahkan data terlebih dahulu, lalu tekan tombol <strong>Acak Data</strong> untuk memulai.
+        </p>
+      </div>
+
+      <!-- Bagian 3: Tombol Aksi Utama -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
+        <!-- Tombol Acak Data -->
+        <button
+          type="button"
+          id="btnAcak"
+          class="group btn-animated inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 disabled:opacity-65 disabled:cursor-not-allowed text-white font-semibold text-sm px-4 py-3.5 min-h-[48px] shadow-sm shadow-indigo-600/20 hover:shadow-md hover:shadow-indigo-600/30 focus:outline-none focus:ring-4 focus:ring-indigo-500/25 cursor-pointer"
+        >
+          <svg id="iconAcak" class="w-5 h-5 shrink-0 transition-transform duration-300 group-hover:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+          </svg>
+          <span>Acak Data</span>
+        </button>
+
+        <!-- Tombol Tampilkan Semua Data -->
+        <button
+          type="button"
+          id="btnTampilkanSemua"
+          class="group btn-animated inline-flex items-center justify-center gap-2 rounded-xl bg-slate-800 hover:bg-slate-900 active:bg-slate-950 text-white font-semibold text-sm px-4 py-3.5 min-h-[48px] shadow-sm hover:shadow-md focus:outline-none focus:ring-4 focus:ring-slate-500/25 cursor-pointer"
+        >
+          <svg class="w-5 h-5 shrink-0 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+          </svg>
+          <span>Tampilkan Semua Data</span>
+        </button>
+
+        <!-- Tombol Hapus Data -->
+        <button
+          type="button"
+          id="btnHapus"
+          class="group btn-animated inline-flex items-center justify-center gap-2 rounded-xl bg-rose-50 hover:bg-rose-600 active:bg-rose-700 text-rose-700 hover:text-white border border-rose-200 hover:border-rose-600 font-semibold text-sm px-4 py-3.5 min-h-[48px] hover:shadow-md hover:shadow-rose-600/20 focus:outline-none focus:ring-4 focus:ring-rose-500/25 cursor-pointer"
+        >
+          <svg class="w-5 h-5 shrink-0 transition-transform duration-300 group-hover:rotate-12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          <span>Hapus Data</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Bagian 4: Daftar Semua Data Tersimpan -->
+    <section
+      id="allDataSection"
+      aria-labelledby="all-data-title"
+      class="tilt-card scroll-reveal hidden relative overflow-hidden bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-lg p-5 sm:p-6 transition-all"
+    >
+      <div class="tilt-glare"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+          </div>
+          <h2 id="all-data-title" class="text-base sm:text-lg font-bold text-slate-900">
+            Semua Data Tersimpan
+          </h2>
+        </div>
+
+        <span
+          id="totalDataCount"
+          class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100"
+        >
+          Total: 0 Data
+        </span>
+      </div>
+
+      <!-- Kontainer List Item -->
+      <div id="allDataListContainer" class="mt-4"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { getSession, supabase } from "./assets/js/supabaseClient.js";
+
+    /**
+     * Aplikasi Pengacak Data & Kegiatan (Full Animation Edition)
+     * Seluruh elemen DOM diverifikasi dengan aman serta dilengkapi animasi interaktif penuh.
+     */
+    (function () {
+      // ==========================================
+      // 1. STATE APLIKASI
+      // ==========================================
+      /** @type {Array<{id: string, text: string}>} */
+      let dataList = [];
+
+      /** @type {string | null} ID data yang sedang tampil di kotak hasil acakan */
+      let currentDisplayedId = null;
+
+      /** @type {boolean} Penanda apakah pengguna sudah pernah mengacak data pada sesi ini */
+      let hasEverRandomized = false;
+
+      /** @type {boolean} Status visibilitas panel "Tampilkan Semua Data" */
+      let isAllDataVisible = false;
+
+      /** @type {boolean} Mencegah klik ganda selama proses animasi slot-machine shuffle */
+      let isShuffling = false;
+
+      /** @type {number} Total kumulatif data yang ditambahkan pada sesi aktif */
+      let totalAddedCount = 0;
+
+      /** @type {number} Total data yang telah berhasil diacak */
+      let totalRandomizedCount = 0;
+
+      const currentUser = getSession();
+      if (!currentUser?.id) {
+        window.location.replace('login.html');
+        return;
+      }
+
+      const stateTable = 'acak_kegiatan_state';
+      const localStateKey = `orderPop.acakKegiatan.${currentUser.id}`;
+      let isCloudReady = false;
+      let pendingStateWrite = Promise.resolve();
+      let stateChannel = null;
+      let pendingRemoteState = null;
+      let lastRemoteTimestamp = 0;
+      let lastSyncWarningAt = 0;
+      let draftSaveTimer = null;
+
+      // ==========================================
+      // 2. REFERENSI ELEMEN DOM
+      // ==========================================
+      const scrollProgressBar = document.getElementById('scrollProgressBar');
+      const particleCanvas = document.getElementById('particleCanvas');
+      const statTotalInput = document.getElementById('statTotalInput');
+      const statRandomizedCount = document.getElementById('statRandomizedCount');
+      const statRemainingCount = document.getElementById('statRemainingCount');
+
+      const dataInput = document.getElementById('dataInput');
+      const inputWrapper = document.getElementById('inputWrapper');
+      const btnTambah = document.getElementById('btnTambah');
+      const btnAcak = document.getElementById('btnAcak');
+      const iconAcak = document.getElementById('iconAcak');
+      const btnTampilkanSemua = document.getElementById('btnTampilkanSemua');
+      const btnHapus = document.getElementById('btnHapus');
+
+      const activeCountBadge = document.getElementById('activeCountBadge');
+      const cloudSyncStatus = document.getElementById('cloudSyncStatus');
+      const randomResultBox = document.getElementById('randomResultBox');
+      const resultIcon = document.getElementById('resultIcon');
+      const resultMainText = document.getElementById('resultMainText');
+      const resultSubText = document.getElementById('resultSubText');
+
+      const allDataSection = document.getElementById('allDataSection');
+      const totalDataCount = document.getElementById('totalDataCount');
+      const allDataListContainer = document.getElementById('allDataListContainer');
+      const toastContainer = document.getElementById('toastContainer');
+
+      // ==========================================
+      // 3. FUNGSI UTILITAS, ANIMASI & TOAST
+      // ==========================================
+
+      /**
+       * Membuat ID unik untuk setiap item data.
+       * @returns {string}
+       */
+      function generateUniqueId() {
+        return 'item-' + Date.now().toString(36) + '-' + Math.random().toString(36).substring(2, 8);
+      }
+
+      /**
+       * Memicu ulang kelas animasi CSS dengan aman melalui reflow.
+       * @param {HTMLElement | null} element
+       * @param {string} className
+       */
+      function triggerReflowAnimation(element, className) {
+        if (!element) return;
+        element.classList.remove(className);
+        void element.offsetWidth;
+        element.classList.add(className);
+      }
+
+      /**
+       * Membuat ledakan partikel confetti warna-warni di dalam kotak hasil acakan.
+       */
+      function spawnConfettiBurst() {
+        if (!randomResultBox) return;
+        const colors = ['#4f46e5', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4'];
+        const particleCount = 30;
+
+        for (let i = 0; i < particleCount; i++) {
+          const particle = document.createElement('span');
+          particle.className = 'confetti-particle';
+
+          const angle = (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.4;
+          const velocity = 65 + Math.random() * 95;
+          const tx = Math.cos(angle) * velocity;
+          const ty = Math.sin(angle) * velocity - 25;
+          const rot = (Math.random() - 0.5) * 720;
+
+          particle.style.left = '50%';
+          particle.style.top = '48%';
+          particle.style.backgroundColor = colors[i % colors.length];
+          particle.style.setProperty('--tx', `${tx}px`);
+          particle.style.setProperty('--ty', `${ty}px`);
+          particle.style.setProperty('--rot', `${rot}deg`);
+
+          randomResultBox.appendChild(particle);
+
+          setTimeout(() => {
+            if (particle.parentNode) {
+              particle.parentNode.removeChild(particle);
+            }
+          }, 920);
+        }
+      }
+
+      /**
+       * Menampilkan notifikasi toast non-intrusif dengan progress bar animasi.
+       * @param {string} message
+       * @param {'success' | 'info' | 'warning' | 'danger'} type
+       */
+      function showNotification(message, type = 'info') {
+        try {
+          if (!toastContainer) return;
+          const styles = {
+            success: 'bg-emerald-600 text-white border-emerald-500',
+            info: 'bg-slate-800 text-white border-slate-700',
+            warning: 'bg-amber-500 text-white border-amber-400',
+            danger: 'bg-rose-600 text-white border-rose-500',
+          };
+
+          const toast = document.createElement('div');
+          toast.className = `pointer-events-auto relative overflow-hidden flex items-center justify-between gap-3 px-4 py-3 rounded-xl border shadow-lg text-sm font-medium transition-all duration-300 opacity-0 translate-x-6 scale-95 ${styles[type] || styles.info}`;
+          toast.setAttribute('role', 'status');
+
+          const textSpan = document.createElement('span');
+          textSpan.textContent = message;
+
+          const closeBtn = document.createElement('button');
+          closeBtn.type = 'button';
+          closeBtn.setAttribute('aria-label', 'Tutup notifikasi');
+          closeBtn.className = 'text-white/80 hover:text-white focus:outline-none p-1 rounded-lg cursor-pointer transition-transform hover:scale-110';
+          closeBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
+
+          const progressBar = document.createElement('div');
+          progressBar.className = 'absolute bottom-0 left-0 h-1 bg-white/40 animate-toast-progress';
+
+          const removeToast = () => {
+            toast.classList.add('opacity-0', 'translate-x-6', 'scale-95');
+            setTimeout(() => {
+              if (toast.parentNode) {
+                toast.parentNode.removeChild(toast);
+              }
+            }, 260);
+          };
+
+          closeBtn.addEventListener('click', removeToast);
+
+          toast.appendChild(textSpan);
+          toast.appendChild(closeBtn);
+          toast.appendChild(progressBar);
+          toastContainer.appendChild(toast);
+
+          requestAnimationFrame(() => {
+            toast.classList.remove('opacity-0', 'translate-x-6', 'scale-95');
+          });
+
+          setTimeout(removeToast, 3200);
+        } catch (err) {
+          console.error('Gagal menampilkan notifikasi:', err);
+        }
+      }
+
+      function getStateSnapshot() {
+        return {
+          dataList,
+          currentDisplayedId,
+          hasEverRandomized,
+          totalAddedCount,
+          totalRandomizedCount,
+          draftInput: dataInput?.value || '',
+        };
+      }
+
+      function readLocalState() {
+        try {
+          const cachedState = JSON.parse(localStorage.getItem(localStateKey) || 'null');
+          return cachedState && typeof cachedState === 'object' ? cachedState : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function cacheState(snapshot, updatedAt = new Date().toISOString()) {
+        try {
+          localStorage.setItem(localStateKey, JSON.stringify({ state: snapshot, updated_at: updatedAt }));
+        } catch (err) {
+          console.error('Gagal menyimpan cadangan lokal:', err);
+        }
+      }
+
+      function applyStateSnapshot(snapshot) {
+        if (!snapshot || typeof snapshot !== 'object') return;
+
+        dataList = Array.isArray(snapshot.dataList)
+          ? snapshot.dataList
+              .filter((item) => item && typeof item.text === 'string')
+              .map((item) => ({ id: String(item.id), text: item.text }))
+          : [];
+        currentDisplayedId = snapshot.currentDisplayedId === null || snapshot.currentDisplayedId === undefined
+          ? null
+          : String(snapshot.currentDisplayedId);
+        if (currentDisplayedId && !dataList.some((item) => item.id === currentDisplayedId)) {
+          currentDisplayedId = null;
+        }
+        hasEverRandomized = Boolean(snapshot.hasEverRandomized);
+        totalAddedCount = Number.isSafeInteger(snapshot.totalAddedCount) ? snapshot.totalAddedCount : dataList.length;
+        totalRandomizedCount = Number.isSafeInteger(snapshot.totalRandomizedCount) ? snapshot.totalRandomizedCount : 0;
+        if (dataInput && typeof snapshot.draftInput === 'string') {
+          dataInput.value = snapshot.draftInput;
+        }
+      }
+
+      function setCloudSyncStatus(state, text) {
+        if (!cloudSyncStatus) return;
+        cloudSyncStatus.dataset.state = state;
+        const statusLabel = cloudSyncStatus.querySelector('[data-sync-label]');
+        if (statusLabel) statusLabel.textContent = text;
+      }
+
+      function restoreResultFromState() {
+        const currentItem = dataList.find((item) => item.id === currentDisplayedId);
+        if (currentItem) {
+          setResultDisplay(
+            'selected',
+            currentItem.text,
+            'Hasil ini tersimpan. Tekan “Acak Data” untuk lanjut ke pilihan berikutnya.',
+            { celebrate: false }
+          );
+          return;
+        }
+
+        if (dataList.length === 0 && hasEverRandomized) {
+          setResultDisplay('exhausted');
+          return;
+        }
+
+        const helperText = dataList.length > 0
+          ? `${dataList.length} data tersimpan. Tekan Acak Data untuk melanjutkan.`
+          : 'Tambahkan data terlebih dahulu, lalu tekan tombol Acak Data untuk memulai.';
+        setResultDisplay('initial', 'Belum ada data yang diacak', helperText, { celebrate: false });
+      }
+
+      async function persistAppState() {
+        if (!isCloudReady) return;
+
+        const snapshot = getStateSnapshot();
+        const updatedAt = new Date().toISOString();
+        cacheState(snapshot, updatedAt);
+        setCloudSyncStatus(navigator.onLine ? 'saving' : 'offline', navigator.onLine ? 'Menyimpan…' : 'Tersimpan di perangkat');
+
+        pendingStateWrite = pendingStateWrite.catch(() => {}).then(async () => {
+          if (!navigator.onLine) throw new Error('Perangkat sedang offline.');
+          const { error } = await supabase.from(stateTable).upsert({
+            user_id: currentUser.id,
+            state: snapshot,
+            updated_at: updatedAt,
+          }, { onConflict: 'user_id' });
+          if (error) throw error;
+          return updatedAt;
+        });
+
+        try {
+          const savedAt = await pendingStateWrite;
+          setCloudSyncStatus('synced', 'Tersinkron');
+          lastRemoteTimestamp = Math.max(lastRemoteTimestamp, Date.parse(savedAt) || 0);
+        } catch (err) {
+          console.error('Gagal menyinkronkan data kegiatan:', err);
+          setCloudSyncStatus(navigator.onLine ? 'error' : 'offline', navigator.onLine ? 'Belum tersinkron' : 'Tersimpan di perangkat');
+          const now = Date.now();
+          if (now - lastSyncWarningAt > 10000) {
+            lastSyncWarningAt = now;
+            showNotification(
+              navigator.onLine
+                ? 'Data tersimpan di perangkat ini, tetapi belum tersinkron ke server.'
+                : 'Offline: data tersimpan di perangkat ini dan akan dicoba sinkron lagi.',
+              'warning'
+            );
+          }
+        }
+      }
+
+      async function loadPersistedState() {
+        const cachedState = readLocalState();
+        setCloudSyncStatus('loading', 'Memuat data…');
+
+        try {
+          const { data, error } = await supabase
+            .from(stateTable)
+            .select('state,updated_at')
+            .eq('user_id', currentUser.id)
+            .maybeSingle();
+          if (error) throw error;
+
+          const remoteTimestamp = Date.parse(data?.updated_at || '') || 0;
+          lastRemoteTimestamp = remoteTimestamp;
+          const localTimestamp = Date.parse(cachedState?.updated_at || '') || 0;
+          const shouldUseLocal = cachedState?.state && localTimestamp > remoteTimestamp;
+
+          if (shouldUseLocal) {
+            applyStateSnapshot(cachedState.state);
+          } else if (data?.state) {
+            applyStateSnapshot(data.state);
+            cacheState(data.state, data.updated_at);
+          } else if (cachedState?.state) {
+            applyStateSnapshot(cachedState.state);
+          }
+
+          isCloudReady = true;
+          syncDataUI();
+          restoreResultFromState();
+          setCloudSyncStatus('synced', 'Tersinkron');
+
+          if (shouldUseLocal || !data?.state) {
+            await persistAppState();
+          }
+          subscribeToStateChanges();
+        } catch (err) {
+          console.error('Gagal memuat data kegiatan:', err);
+          if (cachedState?.state) applyStateSnapshot(cachedState.state);
+          isCloudReady = true;
+          syncDataUI();
+          restoreResultFromState();
+          setCloudSyncStatus('offline', 'Cadangan lokal');
+          showNotification('Data server belum bisa dimuat. Cadangan perangkat digunakan sementara.', 'warning');
+        }
+      }
+
+      function applyRemoteState(remoteRecord) {
+        if (!remoteRecord?.state) return;
+        const remoteTimestamp = Date.parse(remoteRecord.updated_at || '') || 0;
+        if (remoteTimestamp <= lastRemoteTimestamp) return;
+        lastRemoteTimestamp = remoteTimestamp;
+        applyStateSnapshot(remoteRecord.state);
+        cacheState(remoteRecord.state, remoteRecord.updated_at);
+        syncDataUI();
+        restoreResultFromState();
+        setCloudSyncStatus('synced', 'Tersinkron');
+      }
+
+      function subscribeToStateChanges() {
+        if (stateChannel) supabase.removeChannel(stateChannel);
+        stateChannel = supabase
+          .channel(`acak-kegiatan-${currentUser.id}`)
+          .on('postgres_changes', {
+            event: '*',
+            schema: 'public',
+            table: stateTable,
+            filter: `user_id=eq.${currentUser.id}`,
+          }, (payload) => {
+            if (!payload.new?.state) return;
+            if (JSON.stringify(payload.new.state) === JSON.stringify(getStateSnapshot())) {
+              lastRemoteTimestamp = Math.max(lastRemoteTimestamp, Date.parse(payload.new.updated_at || '') || 0);
+              return;
+            }
+            if (isShuffling) {
+              pendingRemoteState = payload.new;
+              return;
+            }
+            applyRemoteState(payload.new);
+          })
+          .subscribe((status) => {
+            if (status === 'SUBSCRIBED') setCloudSyncStatus('synced', 'Tersinkron');
+          });
+      }
+
+      if (dataInput) {
+        dataInput.addEventListener('input', () => {
+          if (!isCloudReady) return;
+          window.clearTimeout(draftSaveTimer);
+          draftSaveTimer = window.setTimeout(() => void persistAppState(), 650);
+        });
+      }
+
+      window.addEventListener('online', () => void persistAppState());
+      window.addEventListener('beforeunload', () => {
+        if (isCloudReady) cacheState(getStateSnapshot());
+      });
+
+      // ==========================================
+      // 4. PEMBARUAN TAMPILAN & PENGHITUNG STATISTIK
+      // ==========================================
+
+      /**
+       * Menganimasikan angka penghitung statistik secara mulus (count-up / count-down).
+       * @param {HTMLElement | null} el
+       * @param {number} targetValue
+       */
+      function animateCounter(el, targetValue) {
+        if (!el) return;
+        const startValue = parseInt(el.textContent || '0', 10) || 0;
+        if (startValue === targetValue) return;
+
+        const duration = 420;
+        const startTime = performance.now();
+
+        function step(currentTime) {
+          const elapsed = currentTime - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          const easeOut = 1 - Math.pow(1 - progress, 3);
+          const current = Math.round(startValue + (targetValue - startValue) * easeOut);
+          el.textContent = `${current}`;
+
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          } else {
+            el.textContent = `${targetValue}`;
+            triggerReflowAnimation(el, 'animate-pop');
+          }
+        }
+
+        requestAnimationFrame(step);
+      }
+
+      /**
+       * Memperbarui badge jumlah data, penghitung statistik otomatis, dan daftar semua data.
+       */
+      function syncDataUI() {
+        const total = dataList.length;
+        if (activeCountBadge) {
+          activeCountBadge.textContent = `Tersimpan: ${total} Data`;
+          triggerReflowAnimation(activeCountBadge, 'animate-pop');
+        }
+        if (totalDataCount) {
+          totalDataCount.textContent = `Total: ${total} Data`;
+          triggerReflowAnimation(totalDataCount, 'animate-pop');
+        }
+
+        animateCounter(statTotalInput, totalAddedCount);
+        animateCounter(statRandomizedCount, totalRandomizedCount);
+        animateCounter(statRemainingCount, total);
+
+        if (isAllDataVisible) {
+          renderAllDataList();
+        }
+      }
+
+      /**
+       * Merender daftar seluruh data yang saat ini tersimpan dengan animasi bertingkat.
+       */
+      function renderAllDataList() {
+        if (!allDataListContainer) return;
+        allDataListContainer.innerHTML = '';
+
+        if (dataList.length === 0) {
+          const emptyDiv = document.createElement('div');
+          emptyDiv.className = 'animate-pop text-center py-8 px-4 rounded-xl bg-slate-50 border border-dashed border-slate-200';
+          emptyDiv.innerHTML = `
+            <p class="text-sm font-medium text-slate-600">Belum ada data yang tersimpan.</p>
+            <p class="text-xs text-slate-400 mt-1">Gunakan kolom input di atas untuk menambahkan data baru.</p>
+          `;
+          allDataListContainer.appendChild(emptyDiv);
+          return;
+        }
+
+        const ul = document.createElement('ul');
+        ul.className = 'divide-y divide-slate-100 rounded-xl border border-slate-200/80 overflow-hidden';
+
+        dataList.forEach((item, index) => {
+          const isCurrentlyShown = item.id === currentDisplayedId;
+
+          const li = document.createElement('li');
+          li.style.animationDelay = `${Math.min(index * 45, 450)}ms`;
+          li.className = `animate-list-item flex items-center justify-between gap-3 px-4 py-3 text-sm transition-all duration-200 hover:pl-5 ${
+            isCurrentlyShown ? 'bg-indigo-50/80' : 'bg-white hover:bg-slate-50'
+          }`;
+
+          const leftWrapper = document.createElement('div');
+          leftWrapper.className = 'flex items-center gap-3 min-w-0';
+
+          const numberBadge = document.createElement('span');
+          numberBadge.className = `w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 transition-transform duration-200 ${
+            isCurrentlyShown
+              ? 'bg-indigo-600 text-white shadow-sm'
+              : 'bg-slate-100 text-slate-600'
+          }`;
+          numberBadge.textContent = `${index + 1}`;
+
+          const labelText = document.createElement('span');
+          labelText.className = 'font-medium text-slate-800 break-words';
+          labelText.textContent = item.text;
+
+          leftWrapper.appendChild(numberBadge);
+          leftWrapper.appendChild(labelText);
+          li.appendChild(leftWrapper);
+
+          if (isCurrentlyShown) {
+            const activePill = document.createElement('span');
+            activePill.className = 'animate-pop shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-700 border border-indigo-200/70';
+            activePill.textContent = 'Sedang Ditampilkan';
+            li.appendChild(activePill);
+          }
+
+          ul.appendChild(li);
+        });
+
+        allDataListContainer.appendChild(ul);
+      }
+
+      /**
+       * Mengatur tampilan kotak hasil acakan utama berdasarkan status.
+       * @param {'initial' | 'shuffling' | 'selected' | 'exhausted' | 'empty'} state
+       * @param {string} [mainText]
+       * @param {string} [subText]
+       */
+      function setResultDisplay(state, mainText = '', subText = '', { celebrate = true } = {}) {
+        if (!randomResultBox || !resultIcon || !resultMainText || !resultSubText) return;
+
+        if (state === 'shuffling') {
+          randomResultBox.className =
+            'animate-shuffle-box relative min-h-[150px] sm:min-h-[170px] flex flex-col items-center justify-center rounded-xl bg-gradient-to-br from-indigo-50 via-white to-purple-50 border-2 border-indigo-300 px-4 py-6 transition-all duration-150 overflow-hidden';
+          resultIcon.className =
+            'w-11 h-11 rounded-full bg-indigo-600 text-white flex items-center justify-center mb-3 animate-spin shadow-md';
+          resultIcon.innerHTML = `
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          `;
+          resultMainText.className =
+            'animate-shuffling-text text-2xl sm:text-3xl font-extrabold text-indigo-700 break-words max-w-full tracking-tight';
+          resultMainText.textContent = mainText;
+          resultSubText.className = 'mt-2 text-xs sm:text-sm text-indigo-600/80 font-medium max-w-md animate-pulse';
+          resultSubText.textContent = subText || 'Sedang mengacak pilihan...';
+        } else if (state === 'selected') {
+          randomResultBox.className =
+            'animate-winner-box relative min-h-[150px] sm:min-h-[170px] flex flex-col items-center justify-center rounded-xl bg-gradient-to-br from-indigo-50 via-white to-violet-50 border-2 border-indigo-300 px-4 py-6 transition-all duration-300 overflow-hidden';
+          resultIcon.className =
+            'animate-pop w-11 h-11 rounded-full bg-indigo-600 text-white flex items-center justify-center mb-3 shadow-md shadow-indigo-600/30';
+          resultIcon.innerHTML = `
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          `;
+          resultMainText.className =
+            'text-2xl sm:text-3xl font-extrabold text-indigo-950 break-words max-w-full tracking-tight';
+          resultMainText.textContent = mainText;
+          triggerReflowAnimation(resultMainText, 'animate-winner');
+          resultSubText.className = 'mt-2 text-xs sm:text-sm text-indigo-700/85 max-w-md';
+          resultSubText.textContent = subText;
+          if (celebrate) spawnConfettiBurst();
+        } else if (state === 'exhausted') {
+          randomResultBox.className =
+            'relative min-h-[150px] sm:min-h-[170px] flex flex-col items-center justify-center rounded-xl bg-amber-50/90 border border-amber-300 px-4 py-6 transition-all duration-300 overflow-hidden';
+          triggerReflowAnimation(randomResultBox, 'animate-shake');
+          resultIcon.className =
+            'animate-pop w-11 h-11 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mb-3';
+          resultIcon.innerHTML = `
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          `;
+          resultMainText.className =
+            'animate-pop text-lg sm:text-2xl font-bold text-amber-900 break-words max-w-full';
+          resultMainText.textContent = mainText || 'Semua data telah habis diacak!';
+          resultSubText.className = 'mt-1.5 text-xs sm:text-sm text-amber-700 max-w-md';
+          resultSubText.textContent =
+            subText || 'Seluruh data yang Anda masukkan sudah tampil. Silakan tambahkan data baru.';
+        } else {
+          randomResultBox.className =
+            'relative min-h-[150px] sm:min-h-[170px] flex flex-col items-center justify-center rounded-xl bg-gradient-to-b from-slate-50 to-slate-100/70 border border-dashed border-slate-300 px-4 py-6 transition-all duration-300 overflow-hidden';
+          resultIcon.className =
+            'w-11 h-11 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mb-3 animate-float-icon animate-icon-ring';
+          resultIcon.innerHTML = `
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 00-3.7-3.7 48.678 48.678 0 00-7.324 0 4.006 4.006 0 00-3.7 3.7c-.017.22-.032.441-.046.662M19.5 12l3-3m-3 3l-3-3m-12 3c0 1.232.046 2.453.138 3.662a4.006 4.006 0 003.7 3.7 48.656 48.656 0 007.324 0 4.006 4.006 0 003.7-3.7c.017-.22.032-.441.046-.662M4.5 12l3 3m-3-3l-3 3" />
+            </svg>
+          `;
+          resultMainText.className = 'text-lg sm:text-xl font-bold text-slate-700 break-words max-w-full';
+          resultMainText.textContent = mainText || 'Belum ada data yang diacak';
+          resultSubText.className = 'mt-1.5 text-xs sm:text-sm text-slate-500 max-w-md';
+          resultSubText.textContent =
+            subText || 'Tambahkan data terlebih dahulu, lalu tekan tombol Acak Data untuk memulai.';
+        }
+      }
+
+      // ==========================================
+      // 5. LOGIKA FITUR UTAMA
+      // ==========================================
+
+      /**
+       * Fitur 1: Menambahkan data yang dipisahkan tanda koma.
+       */
+      function handleTambahData() {
+        try {
+          if (isShuffling || !dataInput) return;
+          if (!isCloudReady) {
+            showNotification('Data masih dimuat. Tunggu sebentar lalu coba lagi.', 'info');
+            return;
+          }
+
+          const rawValue = dataInput.value;
+          const parsedItems = rawValue
+            .split(',')
+            .map((item) => item.trim())
+            .filter((item) => item.length > 0);
+
+          if (parsedItems.length === 0) {
+            triggerReflowAnimation(inputWrapper, 'animate-shake');
+            showNotification('Masukkan minimal satu data (pisahkan dengan koma).', 'warning');
+            dataInput.focus();
+            return;
+          }
+
+          parsedItems.forEach((text) => {
+            dataList.push({
+              id: generateUniqueId(),
+              text: text,
+            });
+          });
+
+          totalAddedCount += parsedItems.length;
+          hasEverRandomized = false;
+          dataInput.value = '';
+          dataInput.focus();
+
+          syncDataUI();
+          void persistAppState();
+          showNotification(`Berhasil menambahkan ${parsedItems.length} data baru!`, 'success');
+        } catch (err) {
+          console.error('Terjadi kesalahan saat menambah data:', err);
+          showNotification('Terjadi kesalahan saat memproses data.', 'danger');
+        }
+      }
+
+      /**
+       * Fitur 2: Mengacak satu data dari daftar dengan penghapusan otomatis data sebelumnya
+       * serta animasi slot-machine shuffle & confetti.
+       */
+      function handleAcakData() {
+        try {
+          if (isShuffling) return;
+          if (!isCloudReady) {
+            showNotification('Data masih dimuat. Tunggu sebentar lalu coba lagi.', 'info');
+            return;
+          }
+
+          // Langkah 1: Hapus data yang sebelumnya ditampilkan jika ada
+          if (currentDisplayedId !== null) {
+            dataList = dataList.filter((item) => item.id !== currentDisplayedId);
+            currentDisplayedId = null;
+          }
+
+          // Langkah 2: Periksa apakah masih ada data tersisa
+          if (dataList.length === 0) {
+            syncDataUI();
+            void persistAppState();
+
+            if (hasEverRandomized) {
+              setResultDisplay(
+                'exhausted',
+                'Semua data telah habis diacak!',
+                'Seluruh data yang Anda masukkan telah ditampilkan. Masukkan data baru untuk mengacak lagi.'
+              );
+              showNotification('Semua data telah habis diacak!', 'warning');
+            } else {
+              triggerReflowAnimation(randomResultBox, 'animate-shake');
+              setResultDisplay(
+                'empty',
+                'Belum ada data tersedia',
+                'Silakan masukkan data pada kolom di atas lalu klik Tambah Data.'
+              );
+              showNotification('Belum ada data untuk diacak.', 'warning');
+            }
+            return;
+          }
+
+          // Langkah 3: Tentukan pemenang secara acak
+          const randomIndex = Math.floor(Math.random() * dataList.length);
+          const selectedItem = dataList[randomIndex];
+
+          // Jika hanya tersisa 1 item, tampilkan langsung dengan animasi pemenang
+          if (dataList.length === 1) {
+            currentDisplayedId = selectedItem.id;
+            hasEverRandomized = true;
+            totalRandomizedCount += 1;
+
+            setResultDisplay(
+              'selected',
+              selectedItem.text,
+              'Tekan "Acak Data" lagi untuk menghapus data ini dan mengacak data berikutnya.'
+            );
+            syncDataUI();
+            void persistAppState();
+            showNotification(`Terpilih: ${selectedItem.text}`, 'success');
+            return;
+          }
+
+          // Langkah 4: Jalankan animasi Slot-Machine Shuffle (~600ms) sebelum berhenti di pemenang
+          isShuffling = true;
+          if (btnAcak) btnAcak.disabled = true;
+          if (iconAcak) iconAcak.classList.add('animate-spin');
+
+          let tickCount = 0;
+          const maxTicks = 10;
+          const shuffleInterval = setInterval(() => {
+            const previewItem = dataList[tickCount % dataList.length];
+            setResultDisplay('shuffling', previewItem.text, 'Sedang mengacak pilihan...');
+            tickCount++;
+
+            if (tickCount >= maxTicks) {
+              clearInterval(shuffleInterval);
+              isShuffling = false;
+              if (btnAcak) btnAcak.disabled = false;
+              if (iconAcak) iconAcak.classList.remove('animate-spin');
+
+              if (pendingRemoteState) {
+                const latestRemoteState = pendingRemoteState;
+                pendingRemoteState = null;
+                applyRemoteState(latestRemoteState);
+                return;
+              }
+
+              currentDisplayedId = selectedItem.id;
+              hasEverRandomized = true;
+              totalRandomizedCount += 1;
+
+              setResultDisplay(
+                'selected',
+                selectedItem.text,
+                'Tekan "Acak Data" lagi untuk menghapus data ini dan mengacak data berikutnya.'
+              );
+              syncDataUI();
+              void persistAppState();
+              showNotification(`Terpilih: ${selectedItem.text}`, 'success');
+            }
+          }, 60);
+        } catch (err) {
+          isShuffling = false;
+          if (btnAcak) btnAcak.disabled = false;
+          if (iconAcak) iconAcak.classList.remove('animate-spin');
+          console.error('Terjadi kesalahan saat mengacak data:', err);
+          showNotification('Terjadi kesalahan saat mengacak data.', 'danger');
+        }
+      }
+
+      /**
+       * Fitur 3: Menampilkan seluruh data tersimpan beserta jumlah totalnya.
+       */
+      function handleTampilkanSemuaData() {
+        try {
+          if (!allDataSection) return;
+          isAllDataVisible = true;
+          allDataSection.classList.remove('hidden');
+          allDataSection.classList.add('is-visible');
+          triggerReflowAnimation(allDataSection, 'animate-section-open');
+          syncDataUI();
+
+          allDataSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          showNotification(`Menampilkan semua data tersimpan (${dataList.length} data).`, 'info');
+        } catch (err) {
+          console.error('Terjadi kesalahan saat menampilkan semua data:', err);
+          showNotification('Gagal menampilkan daftar data.', 'danger');
+        }
+      }
+
+      /**
+       * Fitur 4: Menghapus seluruh data tersimpan dan mereset seluruh status & penghitung.
+       */
+      function handleHapusData() {
+        try {
+          if (isShuffling) return;
+          if (!isCloudReady) {
+            showNotification('Data masih dimuat. Tunggu sebentar lalu coba lagi.', 'info');
+            return;
+          }
+
+          dataList = [];
+          currentDisplayedId = null;
+          hasEverRandomized = false;
+          totalAddedCount = 0;
+          totalRandomizedCount = 0;
+
+          triggerReflowAnimation(randomResultBox, 'animate-shake');
+          setResultDisplay(
+            'initial',
+            'Belum ada data yang diacak',
+            'Tambahkan data terlebih dahulu, lalu tekan tombol Acak Data untuk memulai.'
+          );
+
+          syncDataUI();
+          void persistAppState();
+          showNotification('Semua data telah dihapus.', 'danger');
+        } catch (err) {
+          console.error('Terjadi kesalahan saat menghapus data:', err);
+          showNotification('Gagal menghapus data.', 'danger');
+        }
+      }
+
+      // ==========================================
+      // 6. INISIALISASI EFEK FULL ANIMATION HALAMAN
+      // ==========================================
+
+      /**
+       * 6A. Top Scroll Progress Bar
+       */
+      function updateScrollProgress() {
+        if (!scrollProgressBar) return;
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const progress = docHeight > 0 ? Math.min((scrollTop / docHeight) * 100, 100) : 0;
+        scrollProgressBar.style.width = `${progress}%`;
+      }
+      window.addEventListener('scroll', updateScrollProgress, { passive: true });
+      window.addEventListener('resize', updateScrollProgress, { passive: true });
+      updateScrollProgress();
+
+      /**
+       * 6B. Interactive Canvas Floating Particle Network
+       */
+      function initFloatingParticles() {
+        if (!particleCanvas) return;
+        const ctx = particleCanvas.getContext('2d');
+        if (!ctx) return;
+
+        let width = (particleCanvas.width = window.innerWidth);
+        let height = (particleCanvas.height = window.innerHeight);
+        const mouse = { x: -9999, y: -9999 };
+        const colors = ['rgba(99, 102, 241, 0.28)', 'rgba(16, 185, 129, 0.25)', 'rgba(139, 92, 246, 0.25)'];
+
+        const particleCount = Math.min(34, Math.floor((width * height) / 36000));
+        const particles = Array.from({ length: Math.max(16, particleCount) }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: 2 + Math.random() * 3.5,
+          vx: (Math.random() - 0.5) * 0.55,
+          vy: (Math.random() - 0.5) * 0.55,
+          color: colors[Math.floor(Math.random() * colors.length)],
+        }));
+
+        window.addEventListener('resize', () => {
+          width = particleCanvas.width = window.innerWidth;
+          height = particleCanvas.height = window.innerHeight;
+        });
+
+        window.addEventListener(
+          'mousemove',
+          (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+          },
+          { passive: true }
+        );
+
+        function animateParticles() {
+          ctx.clearRect(0, 0, width, height);
+
+          particles.forEach((p, idx) => {
+            p.x += p.vx;
+            p.y += p.vy;
+
+            if (p.x < 0 || p.x > width) p.vx *= -1;
+            if (p.y < 0 || p.y > height) p.vy *= -1;
+
+            const dxMouse = p.x - mouse.x;
+            const dyMouse = p.y - mouse.y;
+            const distMouse = Math.hypot(dxMouse, dyMouse);
+            if (distMouse < 110 && distMouse > 0) {
+              p.x += (dxMouse / distMouse) * 1.1;
+              p.y += (dyMouse / distMouse) * 1.1;
+            }
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.fill();
+
+            for (let j = idx + 1; j < particles.length; j++) {
+              const p2 = particles[j];
+              const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+              if (dist < 115) {
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.strokeStyle = `rgba(99, 102, 241, ${(1 - dist / 115) * 0.12})`;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+              }
+            }
+          });
+
+          requestAnimationFrame(animateParticles);
+        }
+
+        animateParticles();
+      }
+      initFloatingParticles();
+
+      /**
+       * 6C. Efek 3D Tilt & Radial Glare pada Kartu
+       */
+      function init3DTiltCards() {
+        document.querySelectorAll('.tilt-card').forEach((card) => {
+          card.addEventListener('mousemove', (e) => {
+            if (window.innerWidth < 640) return;
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+
+            const rotateX = ((y - centerY) / centerY) * -4.5;
+            const rotateY = ((x - centerX) / centerX) * 4.5;
+
+            card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.01, 1.01, 1.01)`;
+            card.style.setProperty('--glare-x', `${((x / rect.width) * 100).toFixed(1)}%`);
+            card.style.setProperty('--glare-y', `${((y / rect.height) * 100).toFixed(1)}%`);
+          });
+
+          card.addEventListener('mouseleave', () => {
+            card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+          });
+        });
+      }
+      init3DTiltCards();
+
+      /**
+       * 6D. Scroll-Reveal dengan IntersectionObserver + Fallback Aman
+       */
+      function initScrollReveal() {
+        const revealElements = document.querySelectorAll('.scroll-reveal');
+        if (!('IntersectionObserver' in window)) {
+          revealElements.forEach((el) => el.classList.add('is-visible'));
+          return;
+        }
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.08 }
+        );
+
+        revealElements.forEach((el) => observer.observe(el));
+
+        // Fallback memastikan elemen langsung tampil bila sudah berada dalam viewport
+        setTimeout(() => {
+          revealElements.forEach((el) => {
+            if (!el.classList.contains('hidden')) {
+              el.classList.add('is-visible');
+            }
+          });
+        }, 450);
+      }
+      initScrollReveal();
+
+      // ==========================================
+      // 7. EVENT LISTENERS & BUTTON RIPPLE
+      // ==========================================
+      document.querySelectorAll('.btn-animated').forEach((button) => {
+        button.addEventListener('click', function (e) {
+          if (this.disabled) return;
+          const rect = this.getBoundingClientRect();
+          const size = Math.max(rect.width, rect.height);
+          const x = e.clientX - rect.left - size / 2;
+          const y = e.clientY - rect.top - size / 2;
+
+          const ripple = document.createElement('span');
+          ripple.className = 'btn-ripple';
+          ripple.style.width = ripple.style.height = `${size}px`;
+          ripple.style.left = `${x}px`;
+          ripple.style.top = `${y}px`;
+
+          this.appendChild(ripple);
+          setTimeout(() => {
+            if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
+          }, 620);
+        });
+      });
+
+      if (btnTambah) btnTambah.addEventListener('click', handleTambahData);
+
+      if (dataInput) {
+        dataInput.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            handleTambahData();
+          }
+        });
+      }
+
+      if (btnAcak) btnAcak.addEventListener('click', handleAcakData);
+      if (btnTampilkanSemua) btnTampilkanSemua.addEventListener('click', handleTampilkanSemuaData);
+      if (btnHapus) btnHapus.addEventListener('click', handleHapusData);
+      void loadPersistedState();
+    })();
+  </script>
+</body>
+</html>

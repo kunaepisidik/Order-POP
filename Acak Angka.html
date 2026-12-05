@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator Angka Acak</title>
+    <style>
+        /* Reset & Base Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #f8fafc;
+            padding: 20px;
+        }
+
+        /* Card Container */
+        .card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 35px 30px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #38bdf8;
+        }
+
+        p.subtitle {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-bottom: 25px;
+        }
+
+        /* Input Styles */
+        .input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .input-field {
+            flex: 1;
+            text-align: left;
+        }
+
+        .input-field label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+
+        .input-field input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            background-color: #0f172a;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .input-field input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        /* Button */
+        .btn-generate {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-generate:active {
+            transform: translateY(0);
+        }
+
+        /* Result Display */
+        .result-box {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #334155;
+        }
+
+        .result-box span {
+            display: block;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: 3.2rem;
+            font-weight: 800;
+            color: #38bdf8;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: -1px;
+        }
+
+        .error-message {
+            color: #f87171;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>Generator Angka Acak</h1>
+        <p class="subtitle">Tentukan rentang nilai lalu tekan tombol atau Enter</p>
+
+        <form id="randomForm" onsubmit="generateRandom(event)">
+            <div class="input-group">
+                <div class="input-field">
+                    <label for="minInput">Nilai Min</label>
+                    <input type="number" id="minInput" placeholder="0" required>
+                </div>
+                <div class="input-field">
+                    <label for="maxInput">Nilai Max</label>
+                    <input type="number" id="maxInput" placeholder="100" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-generate">Acak Angka</button>
+        </form>
+
+        <div class="error-message" id="errorMsg">Nilai minimum tidak boleh lebih besar dari nilai maksimum!</div>
+
+        <div class="result-box">
+            <span>Hasil Angka Acak:</span>
+            <div class="result-value" id="resultDisplay">-</div>
+        </div>
+    </div>
+
+    <script>
+        function generateRandom(event) {
+            // Mencegah form melakukan reload halaman saat ditekan Enter
+            event.preventDefault();
+
+            const minVal = parseInt(document.getElementById('minInput').value);
+            const maxVal = parseInt(document.getElementById('maxInput').value);
+            const resultDisplay = document.getElementById('resultDisplay');
+            const errorMsg = document.getElementById('errorMsg');
+
+            // Validasi input
+            if (minVal > maxVal) {
+                errorMsg.style.display = 'block';
+                resultDisplay.textContent = '-';
+                return;
+            }
+
+            errorMsg.style.display = 'none';
+
+            // Formula acak inclusive (termasuk nilai min & max)
+            const randomNum = Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal;
+
+            // Animasi singkat saat hasil muncul
+            resultDisplay.style.opacity = '0';
+            resultDisplay.style.transform = 'scale(0.8)';
+            
+            setTimeout(() => {
+                resultDisplay.textContent = randomNum;
+                resultDisplay.style.transition = 'all 0.2s ease';
+                resultDisplay.style.opacity = '1';
+                resultDisplay.style.transform = 'scale(1)';
+            }, 50);
+        }
+    </script>
+
+</body>
+</html>
