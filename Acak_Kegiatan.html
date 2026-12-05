@@ -392,6 +392,72 @@
     #cloudSyncStatus[data-state="saving"] { color: #4f46e5; }
     #cloudSyncStatus[data-state="offline"],
     #cloudSyncStatus[data-state="error"] { color: #b45309; }
+
+
+    @keyframes floatBlobMobile {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(18px, -14px, 0) scale(1.04); }
+    }
+
+    @keyframes slotShuffleMobile {
+      0% { opacity: .55; transform: translateY(-5px) scale(.97); }
+      50% { opacity: 1; transform: translateY(0) scale(1.02); }
+      100% { opacity: .55; transform: translateY(5px) scale(.97); }
+    }
+
+    @media (max-width: 640px) {
+      .bg-ambient-grid > .animate-blob-1,
+      .bg-ambient-grid > .animate-blob-2 {
+        animation-name: floatBlobMobile;
+        animation-duration: 24s;
+        border-radius: 50%;
+        filter: blur(26px) !important;
+        opacity: .48;
+      }
+
+      .tilt-card {
+        transform-style: flat;
+        will-change: auto;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+      }
+
+      .animate-title-shimmer {
+        animation: none;
+        background-position: 50% 50%;
+      }
+
+      #scrollProgressBar {
+        animation: none;
+        background-position: 50% 50%;
+      }
+
+      .animate-icon-ring { animation: none; }
+      .animate-winner-box {
+        animation: none;
+        box-shadow: 0 0 16px 2px rgba(99, 102, 241, .12);
+      }
+
+      .animate-shuffling-text {
+        animation-name: slotShuffleMobile;
+        filter: none;
+      }
+
+      .scroll-reveal {
+        transition-duration: .4s;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+
+      #particleCanvas { display: none !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-800 relative overflow-x-hidden">
@@ -731,9 +797,9 @@
        * Membuat ledakan partikel confetti warna-warni di dalam kotak hasil acakan.
        */
       function spawnConfettiBurst() {
-        if (!randomResultBox) return;
+        if (!randomResultBox || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const colors = ['#4f46e5', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4'];
-        const particleCount = 30;
+        const particleCount = window.matchMedia('(max-width: 640px), (pointer: coarse)').matches ? 16 : 30;
 
         for (let i = 0; i < particleCount; i++) {
           const particle = document.createElement('span');
@@ -1403,7 +1469,10 @@
           triggerReflowAnimation(allDataSection, 'animate-section-open');
           syncDataUI();
 
-          allDataSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          allDataSection.scrollIntoView({
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+            block: 'nearest',
+          });
           showNotification(`Menampilkan semua data tersimpan (${dataList.length} data).`, 'info');
         } catch (err) {
           console.error('Terjadi kesalahan saat menampilkan semua data:', err);
@@ -1467,16 +1536,27 @@
        */
       function initFloatingParticles() {
         if (!particleCanvas) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          particleCanvas.style.display = 'none';
+          return;
+        }
+
         const ctx = particleCanvas.getContext('2d');
         if (!ctx) return;
 
+        const isSmallScreen = window.innerWidth < 640 || window.matchMedia('(pointer: coarse)').matches;
+        const frameInterval = isSmallScreen ? 1000 / 30 : 0;
         let width = (particleCanvas.width = window.innerWidth);
         let height = (particleCanvas.height = window.innerHeight);
+        let previousFrameTime = 0;
+        let animationFrameId = null;
         const mouse = { x: -9999, y: -9999 };
         const colors = ['rgba(99, 102, 241, 0.28)', 'rgba(16, 185, 129, 0.25)', 'rgba(139, 92, 246, 0.25)'];
-
-        const particleCount = Math.min(34, Math.floor((width * height) / 36000));
-        const particles = Array.from({ length: Math.max(16, particleCount) }, () => ({
+        const calculatedCount = Math.floor((width * height) / 36000);
+        const particleCount = isSmallScreen
+          ? Math.min(10, Math.max(8, calculatedCount))
+          : Math.max(16, Math.min(34, calculatedCount));
+        const particles = Array.from({ length: particleCount }, () => ({
           x: Math.random() * width,
           y: Math.random() * height,
           r: 2 + Math.random() * 3.5,
@@ -1488,58 +1568,81 @@
         window.addEventListener('resize', () => {
           width = particleCanvas.width = window.innerWidth;
           height = particleCanvas.height = window.innerHeight;
-        });
+        }, { passive: true });
 
-        window.addEventListener(
-          'mousemove',
-          (e) => {
-            mouse.x = e.clientX;
-            mouse.y = e.clientY;
-          },
-          { passive: true }
-        );
+        if (!isSmallScreen) {
+          window.addEventListener('mousemove', (event) => {
+            mouse.x = event.clientX;
+            mouse.y = event.clientY;
+          }, { passive: true });
+        }
 
-        function animateParticles() {
+        function animateParticles(timestamp) {
+          animationFrameId = null;
+          if (document.hidden) return;
+
+          if (frameInterval > 0 && timestamp - previousFrameTime < frameInterval) {
+            animationFrameId = requestAnimationFrame(animateParticles);
+            return;
+          }
+          previousFrameTime = timestamp;
           ctx.clearRect(0, 0, width, height);
 
-          particles.forEach((p, idx) => {
-            p.x += p.vx;
-            p.y += p.vy;
+          particles.forEach((particle, index) => {
+            particle.x += particle.vx;
+            particle.y += particle.vy;
 
-            if (p.x < 0 || p.x > width) p.vx *= -1;
-            if (p.y < 0 || p.y > height) p.vy *= -1;
+            if (particle.x < 0 || particle.x > width) particle.vx *= -1;
+            if (particle.y < 0 || particle.y > height) particle.vy *= -1;
 
-            const dxMouse = p.x - mouse.x;
-            const dyMouse = p.y - mouse.y;
-            const distMouse = Math.hypot(dxMouse, dyMouse);
-            if (distMouse < 110 && distMouse > 0) {
-              p.x += (dxMouse / distMouse) * 1.1;
-              p.y += (dyMouse / distMouse) * 1.1;
+            if (!isSmallScreen) {
+              const mouseDeltaX = particle.x - mouse.x;
+              const mouseDeltaY = particle.y - mouse.y;
+              const mouseDistance = Math.hypot(mouseDeltaX, mouseDeltaY);
+              if (mouseDistance < 110 && mouseDistance > 0) {
+                particle.x += (mouseDeltaX / mouseDistance) * 1.1;
+                particle.y += (mouseDeltaY / mouseDistance) * 1.1;
+              }
             }
 
             ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fillStyle = p.color;
+            ctx.arc(particle.x, particle.y, particle.r, 0, Math.PI * 2);
+            ctx.fillStyle = particle.color;
             ctx.fill();
 
-            for (let j = idx + 1; j < particles.length; j++) {
-              const p2 = particles[j];
-              const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
-              if (dist < 115) {
+            for (let nextIndex = index + 1; nextIndex < particles.length; nextIndex++) {
+              const nextParticle = particles[nextIndex];
+              const distance = Math.hypot(particle.x - nextParticle.x, particle.y - nextParticle.y);
+              if (distance < 115) {
                 ctx.beginPath();
-                ctx.moveTo(p.x, p.y);
-                ctx.lineTo(p2.x, p2.y);
-                ctx.strokeStyle = `rgba(99, 102, 241, ${(1 - dist / 115) * 0.12})`;
+                ctx.moveTo(particle.x, particle.y);
+                ctx.lineTo(nextParticle.x, nextParticle.y);
+                ctx.strokeStyle = `rgba(99, 102, 241, ${(1 - distance / 115) * 0.12})`;
                 ctx.lineWidth = 1;
                 ctx.stroke();
               }
             }
           });
 
-          requestAnimationFrame(animateParticles);
+          animationFrameId = requestAnimationFrame(animateParticles);
         }
 
-        animateParticles();
+        function startParticles() {
+          if (!document.hidden && animationFrameId === null) {
+            animationFrameId = requestAnimationFrame(animateParticles);
+          }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
+            animationFrameId = null;
+            return;
+          }
+          startParticles();
+        });
+
+        startParticles();
       }
       initFloatingParticles();
 
@@ -1547,6 +1650,8 @@
        * 6C. Efek 3D Tilt & Radial Glare pada Kartu
        */
       function init3DTiltCards() {
+        if (window.innerWidth < 640 || window.matchMedia('(pointer: coarse), (prefers-reduced-motion: reduce)').matches) return;
+
         document.querySelectorAll('.tilt-card').forEach((card) => {
           card.addEventListener('mousemove', (e) => {
             if (window.innerWidth < 640) return;
